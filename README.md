@@ -1,6 +1,6 @@
 # Purple Clicker
 
-Clicks the purple hand button. Press Start or F8 to start and pause. F9 quits.
+Clicks the purple hand button. F8 starts and pauses and F9 quits. Both can be changed in the window.
 
 ## First release
 1. Create a **public** repository on GitHub (the updater can't read private ones).
