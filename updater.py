@@ -16,10 +16,10 @@ def fetch(url):
     with urllib.request.urlopen(req, timeout=15) as r:
         return r.read()
 
-def update():
-    """Return True if a new version was installed and started."""
+def check():
+    """Return the newer release, or None."""
     if not getattr(sys, "frozen", False) or not REPO:
-        return False          # only the built .exe updates itself
+        return None           # only the built .exe updates itself
     exe = sys.executable
     old = exe + ".old"
     try:
@@ -30,10 +30,13 @@ def update():
     release = json.loads(fetch(f"https://api.github.com/repos/{REPO}/releases/latest"))
     tag = release["tag_name"]
     if version_tuple(tag) <= version_tuple(VERSION):
-        return False
-    if input(f"Version {tag} is available. Update now? (y/n) ").strip().lower() != "y":
-        return False
+        return None
+    return release
 
+def install(release):
+    """Download the release, swap it in and start it."""
+    exe = sys.executable
+    old = exe + ".old"
     asset = next(a for a in release["assets"] if a["name"] == "PurpleClicker.exe")
     data = fetch(asset["browser_download_url"])
     digest = asset.get("digest")
@@ -48,6 +51,4 @@ def update():
     except OSError:
         os.rename(old, exe)
         raise
-    subprocess.Popen([exe], env={**os.environ, "PYINSTALLER_RESET_ENVIRONMENT": "1"},
-                     creationflags=subprocess.CREATE_NEW_CONSOLE)
-    return True
+    subprocess.Popen([exe], env={**os.environ, "PYINSTALLER_RESET_ENVIRONMENT": "1"})

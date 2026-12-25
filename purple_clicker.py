@@ -1,6 +1,5 @@
 # Clicks the purple circle with the yellow hand. Windows only.
-# Install:  pip install mss opencv-python numpy
-# F8 = start/pause, F9 = quit
+# Detection and clicking. The window is in app.py.
 import ctypes
 import time
 
@@ -47,27 +46,3 @@ def click(x, y):
     user32.mouse_event(0x0002, 0, 0, 0, 0)    # left down
     time.sleep(0.03)
     user32.mouse_event(0x0004, 0, 0, 0, 0)    # left up
-
-def pressed(key):
-    return ctypes.windll.user32.GetAsyncKeyState(key) & 1
-
-def main():
-    ctypes.windll.user32.SetProcessDPIAware()  # correct positions with display scaling
-    running = False
-    print("F8 = start/pause, F9 = quit")
-    with mss.mss() as screen:
-        monitor = screen.monitors[1]           # main monitor
-        while not pressed(0x78):               # F9
-            if pressed(0x77):                  # F8
-                running = not running
-                print("Running" if running else "Paused")
-            if running:
-                img = np.array(screen.grab(monitor))[:, :, :3]
-                pos = find_button(img)
-                if pos:
-                    click(monitor["left"] + pos[0], monitor["top"] + pos[1])
-                    time.sleep(0.3)
-            time.sleep(0.05)
-
-if __name__ == "__main__":
-    main()

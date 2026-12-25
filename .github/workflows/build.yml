@@ -16,7 +16,7 @@ jobs:
       - name: Write version and repo name
         shell: bash
         run: printf 'VERSION = "%s"\nREPO = "%s"\n' "$GITHUB_REF_NAME" "$GITHUB_REPOSITORY" > build_info.py
-      - run: pyinstaller --onefile --name PurpleClicker app.py
+      - run: pyinstaller --onefile --noconsole --name PurpleClicker app.py
       - name: Publish release
         shell: bash
         env:
